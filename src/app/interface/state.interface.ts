@@ -1,14 +1,5 @@
-export interface CartItem {
+export interface State {
+  tasks: string[];
+  loading: boolean;
   id: number;
-  name: string;
-  price: number;
-  quantity: number;
 }
-
-export interface CartState {
-  items: CartItem[];
-}
-
-export const initialState: CartState = {
-  items: []
-};
