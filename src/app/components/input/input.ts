@@ -1,6 +1,8 @@
-import { AfterViewInit, Component, ElementRef, signal, ViewChild } from '@angular/core';
-import { distinctUntilChanged, map, tap } from 'rxjs/operators';
-import { debounceTime, fromEvent, } from 'rxjs';
+import { AfterContentInit, AfterViewInit, Component, ElementRef, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, fromEvent, Subscription, EMPTY } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { taskActions } from '../../core/state/actions';
 
 @Component({
   selector: 'app-lect',
@@ -30,27 +32,57 @@ import { debounceTime, fromEvent, } from 'rxjs';
     </section>
   `
 })
-export class InputComponent implements AfterViewInit {
-  almacen = signal<String[]>([])
-  @ViewChild('taskInput') input!: ElementRef;
+export class InputComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('buttom') buttom!: ElementRef<HTMLButtonElement>;
+  @ViewChild('taskInput') input!: ElementRef<HTMLInputElement>;
+
+
+  constructor(private store: Store) { }
+  private sub?: Subscription;
 
 
   ngAfterViewInit(): void {
-    const input$ = fromEvent(this.input.nativeElement, 'input')
 
-    input$.pipe(
-      map((e: any) => e.target.value),
-      debounceTime(1500),
-      distinctUntilChanged(),
-      tap((b) => console.log(`Se introdujo la siguiente tarea ${b}`))
-    ).subscribe({
-      next: (e: string) => {
-        this.almacen.update(arr => [...arr, e])
-      },
-      complete: () => console.log('Se Mando correctamete la informacion')
-    })
+    this.sub = fromEvent(
+      this.buttom.nativeElement,
+      'click'
+    ).subscribe(() => {
+
+      const value =
+        this.input.nativeElement.value;
+
+      if (value.trim()) {
+
+        this.store.dispatch(
+          taskActions.addTask({
+            description: value
+          })
+        );
+
+        this.limpiar();
+      }
+
+    });
+
   }
 
 
 
+  limpiar() {
+    this.input.nativeElement.value = '';
+  }
+
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+
+
+
+
+
 }
+
+
+

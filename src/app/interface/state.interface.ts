@@ -1,5 +1,11 @@
+export interface Task {
+  id: number;
+  description: string;
+}
+
+
 export interface State {
-  tasks: string[];
+  tasks: Task[];
   loading: boolean;
   id: number;
 }
